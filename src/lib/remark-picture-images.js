@@ -17,8 +17,22 @@ const FALLBACK_FORMAT = {
 }
 
 /**
+ * Escapes a string for use as a static attribute value in Svelte markup.
+ *
+ * @param {string} value
+ */
+function escapeAttr(value) {
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/"/g, '&quot;')
+		.replace(/{/g, '&#123;')
+		.replace(/}/g, '&#125;')
+}
+
+/**
  * Rewrites relative markdown images into vite-imagetools imports rendered
  * through the Picture component, instead of relying on <enhanced:img>.
+ * An image title (`![alt](./photo.jpg "Caption")`) becomes a figure caption.
  *
  * @param {{ widths?: number[], attributes?: Record<string, string> }} [options]
  */
@@ -30,8 +44,10 @@ export default function remarkPictureImages({ widths = [750, 1500], attributes =
 	/** @param {any} tree */
 	return function transformer(tree) {
 		let scripts = ''
+		/** @type {any[]} */
+		const unwrap = []
 
-		visit(tree, 'image', (node) => {
+		visit(tree, 'image', (node, _index, parent) => {
 			if (!node.url.startsWith('.')) return
 
 			const ext = node.url.slice(node.url.lastIndexOf('.')).toLowerCase()
@@ -40,10 +56,22 @@ export default function remarkPictureImages({ widths = [750, 1500], attributes =
 
 			scripts += `import ${importName} from '${node.url}?w=${widths.join(';')}&format=avif;webp;${fallback}&as=picture';\n`
 
-			const alt = (node.alt ?? '').replace(/"/g, '&quot;')
+			const alt = escapeAttr(node.alt ?? '')
+			const caption = node.title ? ` caption="${escapeAttr(node.title)}"` : ''
 			node.type = 'html'
-			node.value = `<Picture picture={${importName}} alt="${alt}" ${attrsStr} />`
+			node.value = `<Picture picture={${importName}} alt="${alt}"${caption} ${attrsStr} />`
+
+			// A <figure> can't live inside a <p>, so unwrap captioned images once the walk is done
+			if (caption && parent?.type === 'paragraph' && parent.children.length === 1) {
+				unwrap.push(parent)
+			}
 		})
+
+		for (const paragraph of unwrap) {
+			paragraph.type = 'html'
+			paragraph.value = paragraph.children[0].value
+			delete paragraph.children
+		}
 
 		if (!scripts) return
 

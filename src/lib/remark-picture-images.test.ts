@@ -47,4 +47,17 @@ describe('remarkPictureImages', () => {
 
 		expect(code).toContain('alt="Say &quot;hi&quot;"')
 	})
+
+	it('renders an image title as a caption and unwraps its paragraph', async () => {
+		const code = await compile(`![Alt](./photo.jpg 'A {curly} & "quoted" caption')`)
+
+		expect(code).toContain('caption="A &#123;curly&#125; &amp; &quot;quoted&quot; caption"')
+		expect(code).not.toMatch(/<p>\s*<Picture/)
+	})
+
+	it('omits the caption prop when there is no title', async () => {
+		const code = await compile('![Alt](./photo.jpg)')
+
+		expect(code).not.toContain('caption=')
+	})
 })
