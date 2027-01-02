@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { getPosts } from './posts'
+import { slugFromPath } from './utils'
+
+describe('post files', () => {
+	it('have unique filenames across all subdirectories', () => {
+		const slugs = Object.keys(import.meta.glob('/src/posts/**/*.md')).map(slugFromPath)
+		const duplicates = slugs.filter((slug, i) => slugs.indexOf(slug) !== i)
+
+		expect(duplicates).toEqual([])
+	})
+})
 
 describe('getPosts', () => {
 	it('excludes unpublished posts', async () => {

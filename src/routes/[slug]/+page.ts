@@ -1,9 +1,18 @@
 import { error } from '@sveltejs/kit'
-import { resolveImage } from '$lib/utils'
+import type { Component } from 'svelte'
+import type { Post } from '$lib/types'
+import { resolveImage, slugFromPath } from '$lib/utils'
+
+type PostModule = { default: Component; metadata: Omit<Post, 'slug'> }
+
+const files = import.meta.glob<PostModule>('/src/posts/**/*.md')
+const posts = Object.fromEntries(
+	Object.entries(files).map(([path, load]) => [slugFromPath(path), load])
+)
 
 export async function load({ params }) {
-	// A missing post rejects the import, which would otherwise surface as a 500
-	const post = await import(`../../posts/${params.slug}.md`).catch(() => error(404))
+	if (!Object.hasOwn(posts, params.slug)) error(404)
+	const post = await posts[params.slug]()
 
 	return {
 		content: post.default,
