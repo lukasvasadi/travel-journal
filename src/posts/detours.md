@@ -957,5 +957,3 @@ From Ljubljana, we drove south along the highway to cross into Croatia. I forget
 From the rock ledge, I could see the bottom of the sea floor, about 20 feet from the surface. Bret and I jumped into the water, and I tried to swim deep, but the buoyancy from the high salt content made it impossible. Back on the rocks, we sunbathed for a while and peered out at the neighboring beach. Bret bought a bottle of white wine, which we passed back-and-forth until the bottle was empty.
 
 Walking back through the streets of the Old Town, I suddenly felt an intense urge. “Bret,” I said, “we need to find a bathroom fast.” We crisscrossed different alleys, but many shops were closing and there were no signs for public restrooms. With the sensation growing stronger every minute, I remembered the empty wine bottle, rushed to a corner out of sight, and yelled to Bret to be my lookout. After finishing, I capped the bottle and turned around just as someone was passing by. Bret saw that the bottle was filled...
-
-We made our way to the hostel, which was a white
